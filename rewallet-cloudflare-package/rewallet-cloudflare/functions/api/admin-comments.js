@@ -1,0 +1,5 @@
+
+const json=(d,s=200)=>new Response(JSON.stringify(d),{status:s,headers:{'content-type':'application/json','cache-control':'no-store'}});
+function authorised(request,env){const h=request.headers.get('Authorization')||'';return !!env.ADMIN_TOKEN&&h===`Bearer ${env.ADMIN_TOKEN}`;}
+export async function onRequestGet({request,env}) {if(!authorised(request,env))return json({error:'Unauthorised'},401);if(!env.DB)return json({error:'Database not configured'},503);const {results=[]}=await env.DB.prepare("SELECT id,article_id,name,body,status,created_at FROM comments ORDER BY created_at DESC LIMIT 300").all();return json({comments:results});}
+export async function onRequestPost({request,env}) {if(!authorised(request,env))return json({error:'Unauthorised'},401);const d=await request.json().catch(()=>({})),id=Number(d.id),status=String(d.status||'');if(!Number.isInteger(id)||!['approved','rejected'].includes(status))return json({error:'Invalid action'},400);await env.DB.prepare("UPDATE comments SET status=? WHERE id=?").bind(status,id).run();return json({ok:true});}

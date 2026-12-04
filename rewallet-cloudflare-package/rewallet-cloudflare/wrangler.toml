@@ -5,5 +5,5 @@ pages_build_output_dir = "./public"
 [[d1_databases]]
 binding = "DB"
 database_name = "rewallet-db"
-database_id = "REPLACE_WITH_YOUR_D1_DATABASE_ID"
+database_id = database_id = "4a52f2e1-b61c-47de-91b8-05807b9848f6"
 migrations_dir = "migrations"
